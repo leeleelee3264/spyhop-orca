@@ -312,7 +312,7 @@ function header(all, sort, group) {
 // ---------- 세션 찾기 ----------
 // 입력하는 대로 맞는 카드만 남기고 나머지는 숨긴다. 화면을 다시 그리지 않고 숨기기만 해서 한글 입력이 끊기지 않는다
 function finder() {
-  const input = el('input', { id: 'fq', type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Find a session  /', title: 'Filter cards by title, summary, steps or TODO' })
+  const input = el('input', { id: 'fq', type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Find a session', title: 'Filter cards by title, summary, steps or TODO' })
   input.value = S.fq
   input.addEventListener('input', () => { S.fq = input.value; applyFind() })
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); input.value = S.fq = ''; applyFind(); input.blur() } })
@@ -478,7 +478,7 @@ function flip(b) {
   const now = [...document.querySelectorAll('.board .c[data-k]')].map((n) => [n, n.getBoundingClientRect()]) // 움직이기 전에 먼저 다 잰다
   document.querySelectorAll('.board .ws[data-g]').forEach((n) => {
     const a = b.cols.get(n.dataset.g)
-    if (!a) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' }); return }
+    if (!a || !a.width || !n.offsetWidth) { if (n.offsetWidth) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' }); return }
     const r = n.getBoundingClientRect(), dx = a.left - r.left, dy = a.top - r.top
     colD.set(n, [dx, dy])
     const kf = [{}, {}]
@@ -489,6 +489,7 @@ function flip(b) {
   now.forEach(([n, r]) => {
     const a = b.cards.get(n.dataset.k); if (!a) return
     b.cards.delete(n.dataset.k)
+    if (!a.r.width || !r.width) return // 검색으로 숨었다 나타난 카드는 날아오지 않는다
     if (n.dataset.k === landing) return // 손에 든 카드가 직접 날아간다
     const [cx, cy] = colD.get(n.closest('.ws')) || [0, 0]
     const dx = a.r.left - r.left - cx, dy = a.r.top - r.top - cy
@@ -527,9 +528,9 @@ function render() {
   const s = S.view === 'detail' && (S.data.sessions || []).find((x) => key(x) === S.sel)
   if (S.view === 'detail' && !s) S.view = 'list'
   app.append(...[S.view === 'detail' ? renderDetail(s) : renderList()].flat(3).filter(Boolean))
+  applyFind() // 움직임을 재기 전에 걸러야 한다. 거르기 전 자리로 재면 검색 중 갱신마다 카드가 튄다
   window.scrollTo(0, keepY)
   if (before) flip(before)
-  applyFind()
   flash = new Map() // 한 번만 반짝인다(클릭으로 다시 그릴 때 또 반짝이지 않게)
 }
 
