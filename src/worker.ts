@@ -63,14 +63,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     return JSON.parse(await post('/suggest', input.h))
   })
 
-  // 세션 찾기(보드의 /find 그대로): 질문에 맞는 떠 있는 세션을 최대 3개 고른다. 앱 2.1.5 부터 있다
-  orca.panels.handle('spyhop.find', async (input: { q: string }) => {
-    const res = await fetch(`${BOARD}/find?k=${encodeURIComponent(key())}`, { method: 'POST', body: input.q })
-    if (res.status === 404) return { matches: [], old: true } // 앱이 2.1.5 보다 예전이다
-    if (!res.ok) throw Object.assign(new Error(`board answered ${res.status}`), { code: 'board_error' })
-    return await res.json()
-  })
-
   orca.panels.handle('spyhop.switch', async (input: { handle: string }) => {
     const res = await fetch(`${BOARD}/switch?h=${encodeURIComponent(input.handle)}`)
     const text = await res.text()
