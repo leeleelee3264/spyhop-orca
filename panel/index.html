@@ -203,6 +203,12 @@ ul.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 @media (max-width:300px){.tab{padding:0 5px;gap:3px;font-size:12px}.tab b{padding:0 4px;min-width:16px}.head{gap:2px}}
 .toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--orca-popover,var(--card));color:var(--orca-popover-foreground,var(--fg));border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+/* 세션 찾기: 머리 줄 아래 한 줄. 입력하는 대로 제목·요약·단계·TODO 에 맞는 카드만 남는다. 「/」로 바로 입력 */
+.head{flex-wrap:wrap}
+.find{position:relative;flex-basis:100%;order:9}
+.find input{width:100%;height:28px;padding:0 9px;border-radius:var(--rmd);border:1px solid var(--orca-input,var(--line));background:color-mix(in srgb,var(--orca-input,var(--line)) 30%,transparent);color:var(--fg);font:inherit;font-size:12.5px;outline:none}
+.find input:focus{border-color:var(--orca-ring,var(--wait))}
+.nomatch{color:var(--mut);font-size:12.5px;padding:16px 8px;text-align:center}
 </style>
 </head>
 <body>
@@ -210,7 +216,7 @@ ul.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 <div class="toast" id="toast"></div>
 <script>
 const app = document.getElementById('app')
-const S = { data: null, error: '', view: 'list', sel: '', filter: 'all', shut: new Set(), ask: '', listY: 0, full: '', menu: false, pal: 'orca', cfg: null }
+const S = { data: null, error: '', view: 'list', sel: '', filter: 'all', shut: new Set(), ask: '', listY: 0, full: '', menu: false, pal: 'orca', cfg: null, fq: '' }
 const LABEL = { wait: 'My turn', busy: 'Working' }
 let seen = null // 카드별 지난 내용. 바뀐 카드만 반짝이게 하려고 둔다
 let flash = new Map()
@@ -299,8 +305,48 @@ function header(all, sort, group) {
     el('div', { class: 'tabs' }, tab('all', 'All', all.length), tab('wait', 'My turn', n.wait), tab('busy', 'Working', n.busy)),
     el('button', { class: 'vbtn' + (S.menu ? ' on' : ''), title: 'Sort and group', onclick: (e) => { e.stopPropagation(); S.menu = S.menu ? false : 'main'; render(); if (S.menu && !S.cfg) loadCfg() } },
       svgIcon('M3 6h18M6 12h12M10 18h4')),
-    S.menu ? menu(sort, group, opt) : null)
+    S.menu ? menu(sort, group, opt) : null,
+    finder())
 }
+
+// ---------- 세션 찾기 ----------
+// 입력하는 대로 맞는 카드만 남기고 나머지는 숨긴다. 화면을 다시 그리지 않고 숨기기만 해서 한글 입력이 끊기지 않는다
+function finder() {
+  const input = el('input', { id: 'fq', type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Find a session', title: 'Filter cards by title, summary, steps or TODO' })
+  input.value = S.fq
+  input.addEventListener('input', () => { S.fq = input.value; applyFind() })
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); input.value = S.fq = ''; applyFind(); input.blur() } })
+  input.addEventListener('blur', () => setTimeout(() => { if (!S.menu && !drag && !S.dialog) render() }, 0)) // 입력하는 동안 미뤄 둔 갱신을 반영
+  return el('div', { class: 'find', onclick: (e) => e.stopPropagation() }, input)
+}
+const findText = (s) => [s.title, s.summary, s.note, s.ws, ...(s.steps || []).map((f) => (f.label || '') + ' ' + (f.detail || '')), ...(s.todo || []).map((t) => t.label || '')]
+  .filter(Boolean).join(' ').toLowerCase()
+function findHit(s, words) {
+  if (!words.length) return true
+  const t = findText(s), t2 = t.replace(/\s+/g, '')
+  return words.every((w) => t.includes(w) || t2.includes(w)) // 띄어쓰기가 달라도 맞게
+}
+function applyFind() {
+  if (S.view !== 'list' || !S.data) return
+  const words = S.fq.toLowerCase().split(/\s+/).filter(Boolean), all = S.data.sessions || []
+  let shown = 0
+  document.querySelectorAll('.board .ws[data-g]').forEach((col) => {
+    if (col.classList.contains('newcol')) return
+    const g = col.dataset.g
+    const list = all.filter((s) => (s.ws || 'Other') === g && (S.filter === 'all' || s.status === S.filter))
+    const hits = list.filter((s) => findHit(s, words))
+    col.querySelectorAll('.c[data-k]').forEach((c) => { const s = findSession(c.dataset.k); c.style.display = !s || findHit(s, words) ? '' : 'none' })
+    const n = col.querySelector('.wsh .n'); if (n) n.textContent = words.length ? hits.length + ' / ' + list.length : list.length
+    col.style.display = words.length && !hits.length ? 'none' : ''
+    shown += hits.length
+  })
+  let none = document.getElementById('nomatch')
+  if (words.length && !shown) {
+    if (!none) { none = el('p', { class: 'nomatch', id: 'nomatch' }); const b = document.querySelector('.board'); if (b) b.before(none) }
+    none.textContent = 'No session matches “' + S.fq.trim() + '”'
+  } else if (none) none.remove()
+}
+function focusFind() { const i = document.getElementById('fq'); if (i) { i.focus(); i.select() } }
 
 const PALETTES = [['orca', 'Orca'], ['neon', 'Neon'], ['grape', 'Grape'], ['alert', 'Alert'], ['cvd', 'Color-blind safe']]
 function menu(sort, group, opt) {
@@ -432,7 +478,7 @@ function flip(b) {
   const now = [...document.querySelectorAll('.board .c[data-k]')].map((n) => [n, n.getBoundingClientRect()]) // 움직이기 전에 먼저 다 잰다
   document.querySelectorAll('.board .ws[data-g]').forEach((n) => {
     const a = b.cols.get(n.dataset.g)
-    if (!a) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' }); return }
+    if (!a || !a.width || !n.offsetWidth) { if (n.offsetWidth) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' }); return }
     const r = n.getBoundingClientRect(), dx = a.left - r.left, dy = a.top - r.top
     colD.set(n, [dx, dy])
     const kf = [{}, {}]
@@ -443,6 +489,7 @@ function flip(b) {
   now.forEach(([n, r]) => {
     const a = b.cards.get(n.dataset.k); if (!a) return
     b.cards.delete(n.dataset.k)
+    if (!a.r.width || !r.width) return // 검색으로 숨었다 나타난 카드는 날아오지 않는다
     if (n.dataset.k === landing) return // 손에 든 카드가 직접 날아간다
     const [cx, cy] = colD.get(n.closest('.ws')) || [0, 0]
     const dx = a.r.left - r.left - cx, dy = a.r.top - r.top - cy
@@ -481,6 +528,7 @@ function render() {
   const s = S.view === 'detail' && (S.data.sessions || []).find((x) => key(x) === S.sel)
   if (S.view === 'detail' && !s) S.view = 'list'
   app.append(...[S.view === 'detail' ? renderDetail(s) : renderList()].flat(3).filter(Boolean))
+  applyFind() // 움직임을 재기 전에 걸러야 한다. 거르기 전 자리로 재면 검색 중 갱신마다 카드가 튄다
   window.scrollTo(0, keepY)
   if (before) flip(before)
   flash = new Map() // 한 번만 반짝인다(클릭으로 다시 그릴 때 또 반짝이지 않게)
@@ -515,7 +563,7 @@ async function load() {
     seen = now
   }
   if (hold || (ops.size && [...ops].join() === opsBefore && S.data)) return
-  if (S.menu || drag || S.dialog) return // 메뉴·창을 열었거나 카드를 끄는 동안은 다시 그리지 않는다
+  if (S.menu || drag || S.dialog || (document.activeElement && document.activeElement.id === 'fq')) return // 검색창에 입력 중이면 다시 그리지 않는다(입력이 끊긴다) // 메뉴·창을 열었거나 카드를 끄는 동안은 다시 그리지 않는다
   render()
 }
 async function loadCfg() { S.cfg = await req('spyhop.getConfig', {}).catch(() => null); if (S.menu) render() }
@@ -712,6 +760,8 @@ document.addEventListener('wheel', (e) => {
   if (swipe < -140) { swipe = 0; closeDetail() }
 }, { passive: true })
 document.addEventListener('keydown', (e) => {
+  const t = e.target
+  if (e.key === '/' && S.view === 'list' && !S.dialog && !(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) { e.preventDefault(); focusFind(); return }
   if (e.key !== 'Escape') return
   if (S.menu) { S.menu = false; render() } else if (S.view === 'detail') closeDetail()
 })
