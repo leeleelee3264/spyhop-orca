@@ -585,9 +585,10 @@ async function moveTo(s, wid, fly) {
     render()
     if (fly) land(fly, k)
   } else { if (fly) fly.remove(); render() }
-  const r = await req('spyhop.move', { h: s.handle, wid }).catch(() => null)
+  let why = ''
+  const r = await orca.plugin.request('spyhop.move', { h: s.handle, wid }).catch((e) => { why = (e && e.message) || ''; return null })
   if (r) toast(ai ? 'Moved in Spyhop only. The Orca pane stays where it is.' : (r.result || 'Moved'))
-  else { const o = pend.get(k); pend.delete(k); ops.delete(k); if (o) { s.ws = o.old.ws; s.wid = o.old.wid }; render(); toast('Could not move that session') }
+  else { const o = pend.get(k); pend.delete(k); ops.delete(k); if (o) { s.ws = o.old.ws; s.wid = o.old.wid }; render(); toast(why || 'Could not move that session') }  // 보드가 알려 준 거절 이유를 그대로 보여 준다
   if (!pend.has(k) && ops.get(k) === 'move') ops.delete(k)
   await load()
   if (pend.has(k)) setTimeout(load, 1500) // 서버가 늦으면 조금 뒤 한 번 더 확인
