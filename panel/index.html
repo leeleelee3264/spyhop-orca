@@ -209,6 +209,25 @@ ul.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .find input{width:100%;height:28px;padding:0 9px;border-radius:var(--rmd);border:1px solid var(--orca-input,var(--line));background:color-mix(in srgb,var(--orca-input,var(--line)) 30%,transparent);color:var(--fg);font:inherit;font-size:12.5px;outline:none}
 .find input:focus{border-color:var(--orca-ring,var(--wait))}
 .nomatch{color:var(--mut);font-size:12.5px;padding:16px 8px;text-align:center}
+/* 상세: 머리(제목·버튼)와 아래를 선으로 가른다. 단계 아래에 탭 하나(Outputs · TODO · Background · Reply). 탭은 끌어서 순서를 바꾼다 */
+.dhead{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.dsteps{padding-top:16px}.dsteps .steps.full li{padding:3px 0 10px}
+.dtabs{border-top:1px solid var(--line);margin-top:14px;padding-top:18px}
+.tbar{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--line);margin-bottom:10px;touch-action:none}
+.dtb{padding:0 0 8px;margin-bottom:-1px;font-size:12.5px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;user-select:none}
+.dtb:hover{color:var(--fg)}.dtb small{font-weight:500;margin-left:3px;font-size:11px}
+.dtb.on{color:var(--fg);border-bottom-color:var(--fg)}.dtb.drag{opacity:.55;cursor:grabbing}
+body.tabdrag{cursor:grabbing;user-select:none}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12.5px;min-width:0}
+.rows b{font-weight:500;color:var(--fg);flex:0 1 auto;min-width:0;max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows span{flex:1 1 0;min-width:20px;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows em{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+.rows .btn{height:22px;font-size:11.5px;padding:0 6px}
+.orow{cursor:pointer;border-radius:var(--rmd)}.orow:hover b{text-decoration:underline}
+.orow:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--orca-ring) 50%,transparent)}
+.dot2{width:7px;height:7px;border-radius:50%;flex:none;background:var(--mut)}.dot2.busy{background:var(--busy)}.dot2.done{background:var(--done)}
+.dpane .todo{padding-top:4px}
 </style>
 </head>
 <body>
@@ -421,35 +440,98 @@ function ring(done, total) {
   svg.append(t); return svg
 }
 
+const TAB_KEYS = ['outputs', 'todo', 'background', 'reply']
+const TAB_NAMES = { outputs: 'Outputs', todo: 'TODO', background: 'Background', reply: 'Reply' }
+const tabOrder = () => { const o = S.data && S.data.tab_order; return Array.isArray(o) && o.length === TAB_KEYS.length && TAB_KEYS.every((k) => o.includes(k)) ? o : TAB_KEYS }
+const mid = (t, n) => (t.length <= n ? t : t.slice(0, n - 13) + '…' + t.slice(-12)) // 파일 이름은 끝의 확장자가 남게 가운데를 줄인다
+
+function tabPanes(s, log) {
+  const todo = s.todo || [], subs = s.subs || [], agents = s.subagents || [], outs = s.outputs || [], ask = cleanAsk(s.ask)
+  return {
+    outputs: outs.length ? [outs.length, el('ul', { class: 'rows' }, outs.map((o) =>
+      el('li', { class: 'orow', tabindex: 0, title: o.target, onclick: () => openOut(s, o), onkeydown: (e) => { if (e.key === 'Enter') openOut(s, o) } },
+        el('b', {}, o.kind === 'file' ? mid(o.name, 32) : o.name), el('span', {}, o.desc), el('em', {}, [o.how, ago(o.t)].filter(Boolean).join(' · ')))))] : null,
+    todo: todo.length ? [todo.length, el('ul', { class: 'todo' }, todo.map((t) =>
+      el('li', { class: t.state === 'done' ? 'done' : null, onclick: () => toggle(log, t) }, el('b'), el('span', {}, t.label, t.state === 'open' ? el('em', {}, 'Paused') : null))))] : null,
+    background: subs.length + agents.length ? [subs.length + (s.subagent_count || agents.length), el('ul', { class: 'rows' },
+      subs.map((h) => el('li', {}, el('i', { class: 'dot2 ' + h.state }), el('b', {}, h.who), el('span', { title: h.result || h.what }, h.result || h.what),
+        el('em', {}, 'Orca pane · ' + (h.state === 'busy' ? 'Working' : 'Done')),
+        el('button', { class: 'btn out', onclick: () => goTo(h.handle) }, 'Go', arrow()),
+        h.state !== 'busy' ? el('button', { class: 'btn ghost', onclick: () => endSession(h.handle) }, 'Close') : null)),
+      agents.map((a) => el('li', {}, el('i', { class: 'dot2 ' + a.state }), el('b', {}, a.name), el('span', { title: a.desc }, a.desc),
+        el('em', {}, ['subagent', a.model, a.state === 'busy' ? 'Working' : ago(a.t)].filter(Boolean).join(' · ')))))] : null,
+    reply: (s.reply || s.full || ask) ? [0, [
+      ask ? el('p', { class: 'ask' }, el('b', {}, 'You asked'), ask) : null,
+      el('div', { class: 'box' }, s.reply || (s.full || '').slice(0, 200),
+        s.full ? el('details', { open: S.full === key(s) ? '' : null, ontoggle: (e) => { S.full = e.target.open ? key(s) : '' } }, el('summary', {}, 'Full reply'), el('pre', {}, s.full)) : null)]] : null,
+  }
+}
+
+function renderTabs(s, log) {
+  const panes = tabPanes(s, log), shown = tabOrder().filter((k) => panes[k])
+  if (!shown.length) return null
+  const cur = shown.includes(S.tab) ? S.tab : shown[0]
+  return el('div', { class: 'dtabs' },
+    el('div', { class: 'tbar' }, shown.map((k) => el('button', { class: 'dtb' + (k === cur ? ' on' : ''), 'data-k': k,
+      onclick: () => { if (tabDrag && tabDrag.moved) return; S.tab = k; render() } }, TAB_NAMES[k], panes[k][0] ? el('small', {}, panes[k][0]) : null))),
+    el('div', { class: 'dpane' }, panes[cur][1]))
+}
+
 function renderDetail(s) {
-  const steps = s.steps || [], todo = s.todo || [], subs = s.subs || [], log = (s.log || '').split('/').pop()
+  const steps = s.steps || [], log = (s.log || '').split('/').pop()
   const asking = S.ask === s.handle, where = s.where || 'Orca'
+  const model = (s.model || '') + (s.advisor && s.model ? ' + ' + s.advisor + ' advisor' : '') // OMP 어드바이저가 실제로 붙은 세션만
   return [
     el('div', { class: 'dbar' },
       el('div', { class: 'drow' }, el('span', { class: 'st ' + s.status }, LABEL[s.status] || s.status), el('span', { class: 'wsn' }, s.ws),
         (s.ws || '').endsWith(where) ? null : el('span', { class: 'wh' }, '· ' + where))),
-    el('div', { class: 'hero' }, ring(s.done || 0, s.total || steps.length), el('div', {}, el('h2', {}, s.title || '(untitled)'), s.summary ? el('p', { class: 'sum' }, s.summary) : null)),
-    el('div', { class: 'acts' },
-      el('button', { class: 'btn pri', onclick: () => goTo(s.handle) }, 'Go to session', arrow()),
-      asking
-        ? [el('button', { class: 'btn dchip', onclick: () => endSession(s.handle) }, 'End this session'), el('button', { class: 'btn ghost', onclick: () => { S.ask = ''; render() } }, 'Cancel')]
-        : el('button', { class: 'btn dghost', onclick: () => { S.ask = s.handle; render() } }, 'End session'),
-      el('span', { class: 'mline' }, s.model || '', s.model && s.sid ? ' · ' : '',
-        s.sid ? el('button', { class: 'btn ghost sid', title: 'Copy: ' + (s.resume || s.sid), onclick: () => req('spyhop.copy', { text: s.resume || s.sid }).then(() => toast('Copied: ' + (s.resume || s.sid))) }, 'ID ' + s.sid.slice(0, 8)) : null)),
-    el('h4', {}, 'Steps'),
-    steps.length ? el('ul', { class: 'steps full' }, steps.map((f) => stepLi(f, true))) : el('p', { class: 'sum' }, s.note || 'No steps yet'),
-    (s.reply || s.full || cleanAsk(s.ask)) ? [el('h4', {}, 'Last reply'),
-      cleanAsk(s.ask) ? el('p', { class: 'ask' }, el('b', {}, 'You asked'), cleanAsk(s.ask)) : null,
-      el('div', { class: 'box' }, s.reply || (s.full || '').slice(0, 200),
-        s.full ? el('details', { open: S.full === key(s) ? '' : null, ontoggle: (e) => { S.full = e.target.open ? key(s) : '' } }, el('summary', {}, 'Full reply'), el('pre', {}, s.full)) : null)] : null,
-    subs.length ? [el('h4', {}, 'Helpers'), subs.map((h) => el('div', { class: 'box helper' },
-      el('b', {}, h.who), ' · ' + (h.state === 'busy' ? 'Working' : 'Done'), el('p', {}, h.result || h.what),
-      el('div', { class: 'b' }, el('button', { class: 'btn out', onclick: () => goTo(h.handle) }, 'Go', arrow()),
-        h.state !== 'busy' ? el('button', { class: 'btn ghost', onclick: () => endSession(h.handle) }, 'Close') : null)))] : null,
-    todo.length ? [el('h4', {}, 'TODO'), el('ul', { class: 'todo' }, todo.map((t) =>
-      el('li', { class: t.state === 'done' ? 'done' : null, onclick: () => toggle(log, t) }, el('b'), el('span', {}, t.label, t.state === 'open' ? el('em', {}, 'Paused') : null))))] : null,
+    el('div', { class: 'dhead' },
+      el('div', { class: 'hero' }, ring(s.done || 0, s.total || steps.length), el('div', {}, el('h2', {}, s.title || '(untitled)'), s.summary ? el('p', { class: 'sum' }, s.summary) : null)),
+      el('div', { class: 'acts' },
+        el('button', { class: 'btn pri', onclick: () => goTo(s.handle) }, 'Go to session', arrow()),
+        asking
+          ? [el('button', { class: 'btn dchip', onclick: () => endSession(s.handle) }, 'End this session'), el('button', { class: 'btn ghost', onclick: () => { S.ask = ''; render() } }, 'Cancel')]
+          : el('button', { class: 'btn dghost', onclick: () => { S.ask = s.handle; render() } }, 'End session'),
+        el('span', { class: 'mline' }, model, model && s.sid ? ' · ' : '',
+          s.sid ? el('button', { class: 'btn ghost sid', title: 'Copy: ' + (s.resume || s.sid), onclick: () => req('spyhop.copy', { text: s.resume || s.sid }).then(() => toast('Copied: ' + (s.resume || s.sid))) }, 'ID ' + s.sid.slice(0, 8)) : null))),
+    el('div', { class: 'dsteps' }, steps.length ? el('ul', { class: 'steps full' }, steps.map((f) => stepLi(f, true))) : el('p', { class: 'sum' }, s.note || 'No steps yet')),
+    renderTabs(s, log),
     el('div', { class: 'dpad' }),
     el('div', { class: 'dfade' }, el('button', { class: 'backf', title: 'Back to board (Esc)', onclick: closeDetail }, el('i', { class: 'chev' }), 'Board'))]
+}
+
+// ---------- 상세 탭 끌어 순서 바꾸기 ----------
+// 누른 채 옆으로 6px 넘게 움직이면 끈다. 놓으면 그 순서를 Spyhop 설정에 한 번 저장한다(카드마다가 아니라 전체, 앱 보드와 같은 값)
+let tabDrag = null
+document.addEventListener('pointerdown', (e) => {
+  const b = e.button === 0 && e.target.closest && e.target.closest('.dtb')
+  if (b) tabDrag = { b, x: e.clientX, moved: false }
+})
+document.addEventListener('pointermove', (e) => {
+  if (!tabDrag) return
+  const b = tabDrag.b
+  if (!tabDrag.moved) { if (Math.abs(e.clientX - tabDrag.x) < 6) return; tabDrag.moved = true; b.classList.add('drag'); document.body.classList.add('tabdrag') }
+  const bar = b.parentNode, sib = [...bar.children].filter((x) => x !== b)
+  for (const x of sib) { const r = x.getBoundingClientRect(); if (e.clientX < r.left + r.width / 2) { if (b.nextSibling !== x) bar.insertBefore(b, x); return } }
+  if (bar.lastChild !== b) bar.append(b)
+})
+function tabDrop() {
+  const d = tabDrag
+  if (!d) return
+  setTimeout(() => { if (tabDrag === d) tabDrag = null }, 0) // 끌고 난 직후의 클릭은 탭 고르기로 치지 않는다
+  if (!d.moved) return
+  d.b.classList.remove('drag'); document.body.classList.remove('tabdrag')
+  const full = tabOrder(), vis = [...d.b.parentNode.children].map((x) => x.dataset.k)
+  let i = 0
+  const order = full.map((k) => (vis.includes(k) ? vis[i++] : k)) // 숨은 탭은 제자리에 두고 보이는 탭끼리만 자리를 바꾼다
+  if (order.join() === full.join()) return
+  S.data.tab_order = order
+  req('spyhop.config', { tab_order: order }).catch(() => null)
+}
+document.addEventListener('pointerup', tabDrop)
+document.addEventListener('pointercancel', tabDrop)
+async function openOut(s, o) { // 실패하면 보드가 알려 준 이유(파일이 사라짐 등)를 그대로 보여 준다
+  await orca.plugin.request('spyhop.open', { h: s.handle, t: o.target }).catch((e) => toast((e && e.message) || 'Could not open it'))
 }
 
 // ---------- 움직임 ----------
@@ -534,7 +616,7 @@ function render() {
   flash = new Map() // 한 번만 반짝인다(클릭으로 다시 그릴 때 또 반짝이지 않게)
 }
 
-function openDetail(s) { S.listY = window.scrollY; S.view = 'detail'; S.sel = key(s); S.ask = ''; S.menu = false; render(); window.scrollTo(0, 0) }
+function openDetail(s) { S.listY = window.scrollY; S.view = 'detail'; S.sel = key(s); S.ask = ''; S.tab = ''; S.menu = false; render(); window.scrollTo(0, 0) }
 function closeDetail() { S.view = 'list'; S.ask = ''; render(); window.scrollTo(0, S.listY) }
 
 function settle(d) {
@@ -563,7 +645,7 @@ async function load() {
     seen = now
   }
   if (hold || (ops.size && [...ops].join() === opsBefore && S.data)) return
-  if (S.menu || drag || S.dialog || (document.activeElement && document.activeElement.id === 'fq')) return // 검색창에 입력 중이면 다시 그리지 않는다(입력이 끊긴다) // 메뉴·창을 열었거나 카드를 끄는 동안은 다시 그리지 않는다
+  if (S.menu || drag || tabDrag || S.dialog || (document.activeElement && document.activeElement.id === 'fq')) return // 검색창에 입력 중이면 다시 그리지 않는다(입력이 끊긴다) // 메뉴·창을 열었거나 카드를 끄는 동안은 다시 그리지 않는다
   render()
 }
 async function loadCfg() { S.cfg = await req('spyhop.getConfig', {}).catch(() => null); if (S.menu) render() }
