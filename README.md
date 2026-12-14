@@ -11,7 +11,7 @@ where each session is in its steps, its TODO and its last reply, without leaving
 - macOS
 - [Spyhop](https://github.com/leeleelee3264/spyhop) app **v2.1.4 or newer**, running on the same Mac.
   The plugin only draws; Spyhop finds and summarizes the sessions.
-  Outputs, Background, the saved tab order and One list need the Spyhop release after v2.1.6; older versions just hide those tabs.
+  Outputs, Background, the saved tab order and One list need Spyhop v2.1.7 or newer; older versions just hide those tabs.
 - Orca 1.4.246 or newer
 
 ## Install
