@@ -484,7 +484,7 @@ function tabPanes(s, log) {
 }
 
 // 오른쪽 위 작은 버튼: 탭 ↔ 한 목록. 앱 보드와 같은 전체 설정(detail_view)이라 저장하면 양쪽이 같이 바뀐다
-const VIEW_ICON = { list: ['Show all in one list', 'M3 4h.01M3 8h.01M3 12h.01M6 4h7M6 8h7M6 12h7'], tabs: ['Show as tabs', 'M2 13V6h12v7zM2 6V3.5h4.5V6M6.5 6V4.5h4V6'] }
+const VIEW_ICON = { list: ['Expand into one list', 'M5 6l3-3 3 3M5 10l3 3 3-3'], tabs: ['Collapse into tabs', 'M5 3l3 3 3-3M5 13l3-3 3 3'] }
 function viewToggle(cur) {
   const nxt = cur === 'list' ? 'tabs' : 'list', [tip, d] = VIEW_ICON[nxt]
   const i = svgIcon(d); i.setAttribute('viewBox', '0 0 16 16'); i.setAttribute('width', 14); i.setAttribute('height', 14); i.setAttribute('stroke-width', 1.6)

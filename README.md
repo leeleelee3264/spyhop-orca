@@ -31,7 +31,7 @@ Open it from the right sidebar: **Spyhop**.
 - Detail: steps, then tabs for Outputs (files, PRs and Slack messages the session made; click to open),
   TODO you can tick, Background (Orca helper panes and subagents) and the last reply. Session ID copy
 - Drag a detail tab to reorder; the order is shared with the Spyhop app and kept across restarts
-- Prefer no tabs? The small button at the right of the tab row stacks every section in one list (and back). Shared with the Spyhop app
+- Prefer no tabs? The expand button (↕) at the right of the tab row stacks every section in one list; collapse goes back to tabs. Shared with the Spyhop app
 - Go to session, End session
 - Drag a card to another column, including naming a new topic column
 - Follows the Orca theme, with a few status color sets to choose from
