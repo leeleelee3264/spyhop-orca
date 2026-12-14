@@ -11,7 +11,7 @@ where each session is in its steps, its TODO and its last reply, without leaving
 - macOS
 - [Spyhop](https://github.com/leeleelee3264/spyhop) app **v2.1.4 or newer**, running on the same Mac.
   The plugin only draws; Spyhop finds and summarizes the sessions.
-  Outputs, Background subagents and the saved tab order need the Spyhop release after v2.1.6; older versions just hide those tabs.
+  Outputs, Background, the saved tab order and One list need the Spyhop release after v2.1.6; older versions just hide those tabs.
 - Orca 1.4.246 or newer
 
 ## Install
@@ -31,6 +31,7 @@ Open it from the right sidebar: **Spyhop**.
 - Detail: steps, then tabs for Outputs (files, PRs and Slack messages the session made; click to open),
   TODO you can tick, Background (Orca helper panes and subagents) and the last reply. Session ID copy
 - Drag a detail tab to reorder; the order is shared with the Spyhop app and kept across restarts
+- Prefer no tabs? Pick Detail → One list in the view menu to stack every section in one column (shared with the Spyhop app)
 - Go to session, End session
 - Drag a card to another column, including naming a new topic column
 - Follows the Orca theme, with a few status color sets to choose from

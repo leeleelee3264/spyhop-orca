@@ -213,17 +213,22 @@ ul.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .dhead{padding-bottom:18px;border-bottom:1px solid var(--line)}
 .dsteps{padding-top:16px}.dsteps .steps.full li{padding:3px 0 10px}
 .dtabs{border-top:1px solid var(--line);margin-top:14px;padding-top:18px}
-.tbar{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--line);margin-bottom:10px;touch-action:none}
-.dtb{padding:0 0 8px;margin-bottom:-1px;font-size:12.5px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;user-select:none}
+.tbar{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:14px;box-shadow:inset 0 -1px var(--line);margin-bottom:10px;touch-action:none}
+.dtb{flex:none;padding:0 0 8px;font-size:12.5px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;user-select:none}
+@media (max-width:330px){.tbar{gap:10px}.dtb{font-size:12px}.dtb small{margin-left:2px}}
 .dtb:hover{color:var(--fg)}.dtb small{font-weight:500;margin-left:3px;font-size:11px}
 .dtb.on{color:var(--fg);border-bottom-color:var(--fg)}.dtb.drag{opacity:.55;cursor:grabbing}
 body.tabdrag{cursor:grabbing;user-select:none}
 .rows{list-style:none;margin:0;padding:0}
-.rows li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12.5px;min-width:0}
-.rows b{font-weight:500;color:var(--fg);flex:0 1 auto;min-width:0;max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rows span{flex:1 1 0;min-width:20px;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rows em{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
-.rows .btn{height:22px;font-size:11.5px;padding:0 6px}
+.rows li{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:12.5px;min-width:0}
+.rows .rtx{flex:1;min-width:0}.rows .rl1{display:flex;align-items:baseline;gap:8px;min-width:0}
+.rows b{flex:0 1 auto;min-width:0;font-weight:500;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows b.fnm{display:flex}.rows b.fnm .fst{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows b.fnm .fex{flex:none}
+.rows em{flex:none;margin-left:auto;font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+.rows .rl2{margin-top:1px;font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .rbt{flex:none;display:flex;gap:4px;align-self:center}.rows .btn{height:22px;font-size:11.5px;padding:0 6px}.rows .dot2{margin-top:6px}
+.dsec+.dsec{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.dsec h5{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.dsec h5 small{font-weight:500;margin-left:4px;letter-spacing:0}
 .orow{cursor:pointer;border-radius:var(--rmd)}.orow:hover b{text-decoration:underline}
 .orow:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--orca-ring) 50%,transparent)}
 .dot2{width:7px;height:7px;border-radius:50%;flex:none;background:var(--mut)}.dot2.busy{background:var(--busy)}.dot2.done{background:var(--done)}.dot2.failed{background:var(--wait)}
@@ -392,6 +397,10 @@ function menu(sort, group, opt) {
     opt(group !== 'ai', 'Location', () => setConfig({ group_by: 'location' })),
     opt(group === 'ai', 'AI topics', () => setConfig({ group_by: 'ai' })),
     el('hr'),
+    el('h5', {}, 'Detail'),
+    opt(S.data.detail_view !== 'list', 'Tabs', () => setConfig({ detail_view: 'tabs' })),
+    opt(S.data.detail_view === 'list', 'One list', () => setConfig({ detail_view: 'list' })),
+    el('hr'),
     sub('Status colors', (PALETTES.find((p) => p[0] === S.pal) || PALETTES[0])[1], 'colors'),
     sub('Summarizer', cur ? cur.name : '', 'sum'))
 }
@@ -443,26 +452,32 @@ function ring(done, total) {
 const TAB_KEYS = ['outputs', 'todo', 'background', 'reply']
 const TAB_NAMES = { outputs: 'Outputs', todo: 'TODO', background: 'Background', reply: 'Reply' }
 const tabOrder = () => { const o = S.data && S.data.tab_order; return Array.isArray(o) && o.length === TAB_KEYS.length && TAB_KEYS.every((k) => o.includes(k)) ? o : TAB_KEYS }
-// Background 줄 오른쪽: 종류(background = 백그라운드 명령, subagent = 하위 에이전트) · 모델 · 상태나 지난 시간. 앱 보드와 같은 글자
-const BG_LABEL = { busy: 'Working', failed: 'Failed', stopped: 'Stopped' }
-const bgMeta = (a) => [a.kind === 'job' ? 'background' : 'subagent', a.model, BG_LABEL[a.state], a.state !== 'busy' ? ago(a.t) : ''].filter(Boolean).join(' · ')
-const mid = (t, n) => (t.length <= n ? t : t.slice(0, n - 13) + '…' + t.slice(-12)) // 파일 이름은 끝의 확장자가 남게 가운데를 줄인다
+// Background 줄 오른쪽: 도는 중이면 Working, 끝났으면 (Failed·Stopped ·) 지난 시간. 아래 줄에 종류(background = 백그라운드 명령, subagent = 하위 에이전트). 앱 보드와 같은 글자
+const bgWhen = (a) => a.state === 'busy' ? 'Working' : [{ failed: 'Failed', stopped: 'Stopped' }[a.state], ago(a.t)].filter(Boolean).join(' · ')
+
+// 줄은 두 줄: 위는 이름 + 오른쪽 시간, 아래는 흐린 설명. 좁은 사이드바에서도 글자가 조각나지 않게
+const row = (attrs, name, when, sub, ...rest) => el('li', attrs, ...rest.slice(0, 1), el('div', { class: 'rtx' },
+  el('div', { class: 'rl1' }, name, el('em', {}, when)), sub ? el('div', { class: 'rl2', title: sub }, sub) : null), ...rest.slice(1))
+const nameEl = (o) => { // 파일은 확장자를 따로 두어 폭이 모자라면 앞부분만 줄인다(확장자는 남는다)
+  const i = o.kind === 'file' ? o.name.lastIndexOf('.') : -1
+  return i > 0 ? el('b', { class: 'fnm' }, el('span', { class: 'fst' }, o.name.slice(0, i)), el('span', { class: 'fex' }, o.name.slice(i))) : el('b', {}, o.name)
+}
 
 function tabPanes(s, log) {
   const todo = s.todo || [], subs = s.subs || [], agents = s.background || [], outs = s.outputs || [], ask = cleanAsk(s.ask)
   return {
     outputs: outs.length ? [outs.length, el('ul', { class: 'rows' }, outs.map((o) =>
-      el('li', { class: 'orow', tabindex: 0, title: o.target, onclick: () => openOut(s, o), onkeydown: (e) => { if (e.key === 'Enter') openOut(s, o) } },
-        el('b', {}, o.kind === 'file' ? mid(o.name, 32) : o.name), el('span', {}, o.desc), el('em', {}, [o.how, ago(o.t)].filter(Boolean).join(' · ')))))] : null,
+      row({ class: 'orow', tabindex: 0, title: o.target, onclick: () => openOut(s, o), onkeydown: (e) => { if (e.key === 'Enter') openOut(s, o) } },
+        nameEl(o), ago(o.t), [o.desc, o.how].filter(Boolean).join(' · '))))] : null,
     todo: todo.length ? [todo.length, el('ul', { class: 'todo' }, todo.map((t) =>
       el('li', { class: t.state === 'done' ? 'done' : null, onclick: () => toggle(log, t) }, el('b'), el('span', {}, t.label, t.state === 'open' ? el('em', {}, 'Paused') : null))))] : null,
     background: subs.length + agents.length ? [subs.length + agents.length, el('ul', { class: 'rows' },
-      subs.map((h) => el('li', {}, el('i', { class: 'dot2 ' + h.state }), el('b', {}, h.who), el('span', { title: h.result || h.what }, h.result || h.what),
-        el('em', {}, 'Orca pane · ' + (h.state === 'busy' ? 'Working' : 'Done')),
-        el('button', { class: 'btn out', onclick: () => goTo(h.handle) }, 'Go', arrow()),
-        h.state !== 'busy' ? el('button', { class: 'btn ghost', onclick: () => endSession(h.handle) }, 'Close') : null)),
-      agents.map((a) => el('li', {}, el('i', { class: 'dot2 ' + a.state }), el('b', { title: a.name }, a.name), el('span', { title: a.desc }, a.desc),
-        el('em', {}, bgMeta(a)))))] : null,
+      subs.map((h) => row({}, el('b', {}, h.who), h.state === 'busy' ? 'Working' : 'Done', 'Orca pane · ' + (h.result || h.what || ''),
+        el('i', { class: 'dot2 ' + h.state }),
+        el('span', { class: 'rbt' }, el('button', { class: 'btn out', onclick: () => goTo(h.handle) }, 'Go', arrow()),
+          h.state !== 'busy' ? el('button', { class: 'btn ghost', onclick: () => endSession(h.handle) }, 'Close') : null))),
+      agents.map((a) => row({}, el('b', { title: a.name }, a.name), bgWhen(a), [a.kind === 'job' ? 'background' : 'subagent', a.model, a.desc].filter(Boolean).join(' · '),
+        el('i', { class: 'dot2 ' + a.state }))))] : null,
     reply: (s.reply || s.full || ask) ? [0, [
       ask ? el('p', { class: 'ask' }, el('b', {}, 'You asked'), ask) : null,
       el('div', { class: 'box' }, s.reply || (s.full || '').slice(0, 200),
@@ -473,6 +488,9 @@ function tabPanes(s, log) {
 function renderTabs(s, log) {
   const panes = tabPanes(s, log), shown = tabOrder().filter((k) => panes[k])
   if (!shown.length) return null
+  if (S.data.detail_view === 'list') // 한 목록 보기: 탭 없이 같은 순서로 제목을 달아 차례로
+    return el('div', { class: 'dtabs dlist' }, shown.map((k) => el('section', { class: 'dsec' },
+      el('h5', {}, TAB_NAMES[k], panes[k][0] ? el('small', {}, panes[k][0]) : null), panes[k][1])))
   const cur = shown.includes(S.tab) ? S.tab : shown[0]
   return el('div', { class: 'dtabs' },
     el('div', { class: 'tbar' }, shown.map((k) => el('button', { class: 'dtb' + (k === cur ? ' on' : ''), 'data-k': k,

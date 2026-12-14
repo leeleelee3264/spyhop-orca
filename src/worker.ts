@@ -38,12 +38,13 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   // Sort and grouping are the board's own settings, so the app board changes with them.
   // tab_order: 상세 창 탭 순서. 카드마다가 아니라 전체 한 벌이라 앱 보드와 같이 바뀐다
-  orca.panels.handle('spyhop.config', async (input: { group_by?: string; sort?: string; summarizer?: string; tab_order?: string[] }) => {
+  orca.panels.handle('spyhop.config', async (input: { group_by?: string; sort?: string; summarizer?: string; tab_order?: string[]; detail_view?: string }) => {
     const req: Record<string, string | string[]> = {}
     if (input.group_by) req.group_by = input.group_by
     if (input.sort) req.sort = input.sort
     if (input.summarizer) req.summarizer = input.summarizer
     if (Array.isArray(input.tab_order)) req.tab_order = input.tab_order
+    if (input.detail_view) req.detail_view = input.detail_view
     return { ok: (await post('/config', JSON.stringify(req))) === 'saved' }
   })
 
