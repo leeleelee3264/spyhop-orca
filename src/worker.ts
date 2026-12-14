@@ -37,16 +37,24 @@ export default function activate(orca: OrcaWorkerApi): void {
   })
 
   // Sort and grouping are the board's own settings, so the app board changes with them.
-  orca.panels.handle('spyhop.config', async (input: { group_by?: string; sort?: string; summarizer?: string }) => {
-    const req: Record<string, string> = {}
+  // tab_order: 상세 창 탭 순서. 카드마다가 아니라 전체 한 벌이라 앱 보드와 같이 바뀐다
+  orca.panels.handle('spyhop.config', async (input: { group_by?: string; sort?: string; summarizer?: string; tab_order?: string[]; detail_view?: string }) => {
+    const req: Record<string, string | string[]> = {}
     if (input.group_by) req.group_by = input.group_by
     if (input.sort) req.sort = input.sort
     if (input.summarizer) req.summarizer = input.summarizer
+    if (Array.isArray(input.tab_order)) req.tab_order = input.tab_order
+    if (input.detail_view) req.detail_view = input.detail_view
     return { ok: (await post('/config', JSON.stringify(req))) === 'saved' }
   })
 
   orca.panels.handle('spyhop.toggle', async (input: { log: string; label: string; done: boolean }) => {
     return { ok: (await post('/toggle', JSON.stringify(input))) === 'ok' }
+  })
+
+  // 상세 창 Outputs 한 줄 열기. 보드가 그 세션의 산출물 목록에 있는지 확인하고, 보는 파일은 기본 앱, 나머지는 VS Code 로 연다
+  orca.panels.handle('spyhop.open', async (input: { h: string; t: string }) => {
+    return { ok: (await post('/open', JSON.stringify({ h: input.h, t: input.t }))) === 'ok' }
   })
 
   orca.panels.handle('spyhop.close', async (input: { handle: string }) => {
