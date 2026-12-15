@@ -12,6 +12,7 @@ where each session is in its steps, its TODO and its last reply, without leaving
 - [Spyhop](https://github.com/leeleelee3264/spyhop) app **v2.1.4 or newer**, running on the same Mac.
   The plugin only draws; Spyhop finds and summarizes the sessions.
   Outputs, Background, the saved tab order and One list need Spyhop v2.1.7 or newer; older versions just hide those tabs.
+- Gemini CLI cards require a Spyhop build with Gemini CLI support and the [linked status extension](https://github.com/leeleelee3264/spyhop/blob/main/docs/guide.md#add-gemini-cli-sessions). There is no separate Gemini setup in Orca.
 - Orca 1.4.246 or newer
 
 ## Install

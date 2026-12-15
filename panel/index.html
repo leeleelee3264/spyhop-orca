@@ -293,15 +293,20 @@ function stepLi(f, withDetail) {
   return el('li', { class: f.state === 'blocked' ? 'now' : f.state }, el('i'), el('div', {}, f.label, withDetail && f.detail ? el('small', {}, f.detail) : null))
 }
 
+function sessionModel(s) {
+  return s.model || (s.kind === 'gemini' ? 'Gemini CLI' : '')
+}
+
 function card(s) {
   const steps = s.steps || [], [a, b] = windowOf(steps), sub = (s.subs || [])[0], asking = S.ask === s.handle, op = ops.get(key(s))
+  const model = sessionModel(s)
   const stop = (fn) => (e) => { e.stopPropagation(); fn() }
   const act = el('div', { class: 'cact' },
     asking
       ? [el('button', { class: 'btn dchip', onclick: stop(() => endSession(s.handle)) }, 'End', el('span', { class: 'lw' }, 'this'), 'session'), el('button', { class: 'btn ghost', onclick: stop(() => { S.ask = ''; render() }) }, 'Cancel')]
       : [el('button', { class: 'btn dghost', onclick: stop(() => { S.ask = s.handle; render() }) }, 'End session'), el('button', { class: 'btn out', onclick: stop(() => goTo(s.handle)) }, 'Go', el('span', { class: 'lw' }, 'to session'), arrow())])
   return el('div', { class: ['c', s.status, asking && !op && 'ask', !op && flash.get(key(s)), op && 'op ' + op + (op === 'ended' || op === 'moved' ? ' fin' : ''), landing === key(s) && 'landing'].filter(Boolean).join(' '), 'data-k': key(s), onclick: () => { if (!justDragged) openDetail(s) } },
-    el('div', { class: 'hd' }, el('span', { class: 'st' }, LABEL[s.status] || s.status), s.model ? el('span', { class: 'md' }, s.model) : null, el('span', { class: 'tm' }, ago(s.since))),
+    el('div', { class: 'hd' }, el('span', { class: 'st' }, LABEL[s.status] || s.status), model ? el('span', { class: 'md' }, model) : null, el('span', { class: 'tm' }, ago(s.since))),
     op ? el('div', { class: 'opl' }, op === 'ended' || op === 'moved' ? el('i', { class: 'okm' }) : el('i', { class: 'spin' }), OPL[op]) : null,
     el('div', { class: 'ti' }, s.title || '(untitled)'),
     s.stuck ? el('div', { class: 'warn' }, 'No progress for a while') : null,
@@ -511,7 +516,7 @@ function renderTabs(s, log) {
 function renderDetail(s) {
   const steps = s.steps || [], log = (s.log || '').split('/').pop()
   const asking = S.ask === s.handle, where = s.where || 'Orca'
-  const model = (s.model || '') + (s.advisor && s.model ? ' + ' + s.advisor + ' advisor' : '') // OMP 어드바이저가 실제로 붙은 세션만
+  const model = sessionModel(s) + (s.advisor && s.model ? ' + ' + s.advisor + ' advisor' : '')
   return [
     el('div', { class: 'dbar' },
       el('div', { class: 'drow' }, el('span', { class: 'st ' + s.status }, LABEL[s.status] || s.status), el('span', { class: 'wsn' }, s.ws),
