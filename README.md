@@ -13,7 +13,7 @@ where each session is in its steps, its TODO and its last reply, without leaving
   The plugin only draws; Spyhop finds and summarizes the sessions.
   Outputs, Background, the saved tab order and One list need Spyhop v2.1.7 or newer; older versions just hide those tabs.
 - Gemini CLI cards require Spyhop **v2.1.8 or newer** and the [linked status extension](https://github.com/leeleelee3264/spyhop/blob/main/docs/guide.md#add-gemini-cli-sessions). There is no separate Gemini setup in Orca.
-- Antigravity CLI cards require a Spyhop app version with [Antigravity CLI support](https://github.com/leeleelee3264/spyhop/blob/main/docs/guide.md#add-antigravity-cli-sessions). No extension is needed for Antigravity.
+- Antigravity CLI cards require Spyhop **v2.1.9 or newer**. No [Antigravity extension](https://github.com/leeleelee3264/spyhop/blob/main/docs/guide.md#add-antigravity-cli-sessions) is needed.
 - Orca 1.4.246 or newer
 
 ## Install
