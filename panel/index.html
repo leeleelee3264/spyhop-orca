@@ -235,14 +235,105 @@ body.tabdrag{cursor:grabbing;user-select:none}
 .orow:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--orca-ring) 50%,transparent)}
 .dot2{width:7px;height:7px;border-radius:50%;flex:none;background:var(--mut)}.dot2.busy{background:var(--busy)}.dot2.done{background:var(--done)}.dot2.failed{background:var(--wait)}
 .dpane .todo{padding-top:4px}
+
+/* ===== Slim tree layout (색 빼고 상태 점 1개 + 제목 + 현재 단계 2줄 통일) ===== */
+html[data-layout=slim] .wrap{padding:0 10px 24px}
+html[data-layout=slim] .head{gap:4px;padding:8px 0 10px}
+html[data-layout=slim] .tabs{gap:3px}
+html[data-layout=slim] .tab{height:26px;padding:0 7px;font-size:12px;font-weight:500;gap:5px}
+html[data-layout=slim] .tab .tdot{width:7px;height:7px;border-radius:50%;flex:none}
+html[data-layout=slim] .tab .tcnt{font-weight:600;font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+html[data-layout=slim] .tab .tlbl-s{display:none}
+html[data-layout=slim] .tab.wait .tdot{background:var(--wait)}
+html[data-layout=slim] .tab.busy .tdot{background:var(--busy)}
+html[data-layout=slim] .tab.wait.on{background:var(--acc);color:var(--accfg)}
+html[data-layout=slim] .tab.busy.on{background:var(--acc);color:var(--accfg)}
+@media (max-width:245px){
+  html[data-layout=slim] .tab{padding:0 5px;font-size:11.5px;gap:3.5px}
+  html[data-layout=slim] .tab .tlbl-l{display:none}
+  html[data-layout=slim] .tab .tlbl-s{display:inline}
+}
+html[data-layout=slim] .vbtn{width:24px;height:24px}
+html[data-layout=slim] .vbtn svg{width:14px;height:14px}
+html[data-layout=slim] .find{margin-top:3px}
+html[data-layout=slim] .find input{height:27px;padding:0 8px;font-size:12px}
+html[data-layout=slim] .board{grid-template-columns:1fr;gap:14px}
+@media (min-width:440px){html[data-layout=slim] .board{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 14px}}
+html[data-layout=slim] .ws{background:transparent;border:0;border-radius:7px;padding:0;margin-bottom:0}
+html[data-layout=slim] .ws.drop{background:color-mix(in srgb,var(--wait) 8%,transparent);outline:1.5px dashed color-mix(in srgb,var(--wait) 70%,transparent);outline-offset:2px}
+html[data-layout=slim] .ws.newcol{border:1.5px dashed color-mix(in srgb,var(--mut) 50%,transparent);padding:6px;min-height:44px}
+html[data-layout=slim] .wsh{padding:3px 4px 5px;font-size:12px;font-weight:600;gap:6px;border-radius:6px;color:var(--mut)}
+html[data-layout=slim] .wsh:hover{background:var(--soft);color:var(--fg)}
+html[data-layout=slim] .wsh .car{margin-left:0;order:-1;width:5px;height:5px;flex:none}
+html[data-layout=slim] .wsh .wnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html[data-layout=slim] .wsh .wbdg{font-size:10.5px;font-weight:600;color:var(--waittx);background:color-mix(in srgb,var(--wait) 15%,transparent);padding:0 5px;border-radius:999px;flex:none}
+html[data-layout=slim] .ws:not(.shut) .wsh .n{display:none}
+html[data-layout=slim] .wsh .n{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;opacity:.7}
+html[data-layout=slim] .ws>.cards{margin:2px 0 0 6px;padding-left:8px;border-left:1px solid color-mix(in srgb,var(--line) 90%,transparent);display:flex;flex-direction:column;gap:4px}
+html[data-layout=slim] .c{margin-top:0;background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 8px;display:block;transform:none;transition:background-color .14s ease,border-color .14s ease}
+html[data-layout=slim] .c:before{display:none}
+html[data-layout=slim] .c:hover,html[data-layout=slim] .c.ask{background:var(--card);border-color:var(--line);transform:none}
+html[data-layout=slim] .c.wait{background:transparent}
+html[data-layout=slim] .c.wait:hover,html[data-layout=slim] .c.wait.ask{background:var(--card);border-color:var(--line)}
+html[data-layout=slim] .c.floating{background:var(--card)!important;border:1px solid var(--line)!important}
+html[data-layout=slim] .c.floating .sacts{display:none!important}
+.smain{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.sbody{flex:1;min-width:0}
+.srow1{display:flex;align-items:flex-start;gap:6px;min-width:0}
+html[data-layout=slim] .c .ti{flex:1;min-width:0;font-size:13px;line-height:1.4;letter-spacing:-0.01em;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+html[data-layout=slim] .c.wait .ti{font-weight:600;color:var(--fg)}
+html[data-layout=slim] .c.busy .ti{font-weight:450;color:color-mix(in srgb,var(--fg) 80%,transparent)}
+.mtag{flex:none;margin-left:auto;padding:0 5px;border-radius:4px;background:var(--soft);color:color-mix(in srgb,var(--mut) 85%,transparent);font-size:10px;font-weight:500;line-height:16px;white-space:nowrap}
+.srow2{display:flex;align-items:center;gap:5px;margin-top:2.5px;min-width:0;font-size:11.5px;line-height:1.35;color:var(--mut)}
+.scur{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfrac{flex:none;font-size:11px;color:color-mix(in srgb,var(--mut) 80%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-layout=slim] .c .tm{flex:none;font-size:11px;margin-top:1.5px;color:color-mix(in srgb,var(--mut) 85%,transparent);font-variant-numeric:tabular-nums}
+html[data-layout=slim] .c .warn{font-size:11px;margin:2.5px 0 0}
+html[data-layout=slim] .c .subs{font-size:11px;margin-top:2.5px}
+.sacts{display:flex;align-items:center;justify-content:space-between;gap:6px;max-height:0;opacity:0;overflow:hidden;margin:0;padding-top:0;border-top:1px solid transparent;transition:max-height .16s ease,opacity .14s ease,margin .16s ease,padding .16s ease,border-color .16s ease}
+html[data-layout=slim] .c:hover:not(.op) .sacts,html[data-layout=slim] .c.ask:not(.op) .sacts,html[data-layout=slim] .c:focus-within:not(.op) .sacts{max-height:36px;opacity:1;margin-top:7px;padding-top:6px;border-top-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.sacts .btn{height:24px;padding:0 8px;font-size:11.5px}
+@container (max-width:215px){.sacts .lw{display:none}}
+@keyframes wdotPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--busy) 45%,transparent)}50%{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--busy) 0%,transparent)}}
+.sdot{width:7.5px;height:7.5px;border-radius:50%;flex:none;margin-top:5.5px;background:var(--busy)}
+.sdot.wait{background:var(--wait)}
+.sdot.busy{background:var(--busy);animation:wdotPulse 2.2s ease-in-out infinite}
+.sdot.stuck{background:var(--now);animation:none}
+@media (prefers-reduced-motion:reduce){.sdot.busy{animation:none}}
+
+/* 호버 툴팁 팝업 (기존 간단 카드 정보 + 여유로운 줄간격) */
+.stip{position:fixed;z-index:25;pointer-events:none;width:min(290px,calc(100vw - 14px));background:var(--orca-popover,var(--card));color:var(--orca-popover-foreground,var(--fg));border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:10px;padding:11px 12px;box-shadow:0 14px 36px rgba(0,0,0,.5);opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;visibility:hidden}
+.stip.on{opacity:1;transform:none;visibility:visible}
+.stip .sh{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
+.stip .sh .st{font-size:11px;line-height:18px;padding:0 6px}
+.stip .sh .md{font-size:11px;padding:1px 6px;max-width:120px}
+.stip .sh .stm{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}
+.stip .stt{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:7px;word-break:keep-all}
+.stip .swarn{font-size:11.5px;color:var(--now);margin:-2px 0 6px}
+.stip .steps li{font-size:12px;gap:8px;padding:3.5px 0;line-height:1.45}
+.stip .steps li i{width:8.5px;height:8.5px;margin-top:4.5px}
+.stip .steps li:not(:last-child):after{left:3.75px;top:14px;bottom:-4px}
+.stip .ssub{font-size:11.5px;color:var(--mut);margin-top:6px}
+.stip .sft{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.stip .sft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 176px 좁은 폭 상세 화면 정돈 */
+@media (max-width:220px){
+  .hero{gap:7px}.ring{width:32px;height:32px}.hero h2{font-size:13px}.sum{font-size:11.5px}
+  .acts{gap:4px}.acts .btn{height:22px;padding:0 6px;font-size:11px}
+  .dbar{padding:7px 0 6px;margin-bottom:8px}.dhead{padding-bottom:12px}.dsteps{padding-top:12px}.dtabs{margin-top:10px;padding-top:12px}
+  .steps.full li{font-size:12px;gap:6px}
+}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><p class="empty">Loading…</p></div>
+<div class="stip" id="stip"></div>
 <div class="toast" id="toast"></div>
 <script>
 const app = document.getElementById('app')
-const S = { data: null, error: '', view: 'list', sel: '', filter: 'all', shut: new Set(), ask: '', listY: 0, full: '', menu: false, pal: 'orca', cfg: null, fq: '' }
+const stip = document.getElementById('stip')
+const S = { data: null, error: '', view: 'list', sel: '', filter: 'all', shut: new Set(), ask: '', listY: 0, full: '', menu: false, pal: 'orca', layout: 'slim', findOpen: false, cfg: null, fq: '' }
 const LABEL = { wait: 'My turn', busy: 'Working' }
 let seen = null // 카드별 지난 내용. 바뀐 카드만 반짝이게 하려고 둔다
 let flash = new Map()
@@ -296,8 +387,50 @@ function stepLi(f, withDetail) {
 function sessionModel(s) {
   return s.model || (s.kind === 'gemini' ? 'Gemini CLI' : '')
 }
+function modelFamily(s) {
+  const m = ((s.model || '') + ' ' + (s.kind || '')).toLowerCase()
+  const r = (s.resume || '').toLowerCase()
+  if (/opus|sonnet|haiku|claude/.test(m)) return 'Claude'
+  if (/gpt|codex|\bo[134]\b|astra|sol/.test(m)) return 'GPT'
+  if (/gemini/.test(m)) return 'Gemini'
+  if (/copilot/.test(m)) return 'Copilot'
+  if (/deepseek/.test(m)) return 'DeepSeek'
+  if (r.startsWith('claude')) return 'Claude'
+  if (r.startsWith('codex')) return 'GPT'
+  if (r.startsWith('gemini')) return 'Gemini'
+  if (r.startsWith('copilot')) return 'Copilot'
+  return ''
+}
+function curStepOf(steps) {
+  return steps.find((f) => f.state === 'now' || f.state === 'blocked') || steps.find((f) => f.state === 'left') || steps[steps.length - 1]
+}
+function slimCard(s) {
+  const steps = s.steps || [], cur = steps.length ? curStepOf(steps) : null, sub = (s.subs || [])[0], asking = S.ask === s.handle, op = ops.get(key(s))
+  const stop = (fn) => (e) => { e.stopPropagation(); hideTip(); fn() }
+  const cls = ['c', s.status, asking && !op && 'ask', !op && flash.get(key(s)), op && 'op ' + op + (op === 'ended' || op === 'moved' ? ' fin' : ''), landing === key(s) && 'landing'].filter(Boolean).join(' ')
+  const opEl = op ? el('div', { class: 'opl' }, op === 'ended' || op === 'moved' ? el('i', { class: 'okm' }) : el('i', { class: 'spin' }), OPL[op]) : null
+  const stepTxt = cur ? cur.label : (s.note || '')
+  const fam = modelFamily(s)
+  return el('div', { class: cls, 'data-k': key(s), onclick: () => { if (!justDragged) openDetail(s) } },
+    opEl,
+    el('div', { class: 'smain' },
+      el('i', { class: 'sdot ' + (s.stuck && s.status !== 'wait' ? 'stuck' : s.status) }),
+      el('div', { class: 'sbody' },
+        el('div', { class: 'srow1' }, el('div', { class: 'ti' }, s.title || '(untitled)')),
+        s.stuck ? el('div', { class: 'warn' }, 'No progress') : null,
+        s.fail ? el('div', { class: 'warn' }, 'Summary failed') : null,
+        (stepTxt || fam) ? el('div', { class: 'srow2' }, el('span', { class: 'scur' }, stepTxt), fam ? el('span', { class: 'mtag' }, fam) : null) : null,
+        sub ? el('div', { class: 'subs' }, '↳ ' + sub.who + ' · ', el('b', {}, sub.state === 'busy' ? 'Working' : 'Done')) : null)),
+    !op ? el('div', { class: 'sacts' },
+      asking
+        ? [el('button', { class: 'btn dchip', onclick: stop(() => endSession(s.handle)) }, 'End', el('span', { class: 'lw' }, 'this'), 'session'),
+           el('button', { class: 'btn ghost', onclick: stop(() => { S.ask = ''; render() }) }, 'Cancel')]
+        : [el('button', { class: 'btn dghost', title: 'End session', onclick: stop(() => { S.ask = s.handle; render() }) }, 'End session'),
+           el('button', { class: 'btn out', title: 'Go to session', onclick: stop(() => goTo(s.handle)) }, 'Go', el('span', { class: 'lw' }, 'to session'), arrow())]) : null)
+}
 
 function card(s) {
+  if (S.layout === 'slim') return slimCard(s)
   const steps = s.steps || [], [a, b] = windowOf(steps), sub = (s.subs || [])[0], asking = S.ask === s.handle, op = ops.get(key(s))
   const model = sessionModel(s)
   const stop = (fn) => (e) => { e.stopPropagation(); fn() }
@@ -327,17 +460,26 @@ function sortKey(s, sort) {
 }
 const cmp = (x, y) => x[0] - y[0] || x[1] - y[1]
 
-function header(all, sort, group) {
-  const n = { wait: 0, busy: 0 }
+function header(all, sort, group, d) {
+  const n = { wait: 0, busy: 0 }, slim = S.layout === 'slim'
   all.forEach((s) => { n[s.status] = (n[s.status] || 0) + 1 })
-  const tab = (v, t, c) => el('button', { class: 'tab ' + v + (S.filter === v ? ' on' : ''), onclick: () => { S.filter = v; render() } }, t, el('b', {}, c))
+  const shortLbl = { wait: 'Turn', busy: 'Work' }
+  const tab = (v, t, c) => slim
+    ? el('button', { class: 'tab ' + v + (S.filter === v ? ' on' : ''), title: t, onclick: () => { S.filter = v; render() } },
+        v === 'all'
+          ? ['All', el('span', { class: 'tcnt' }, String(c))]
+          : [el('i', { class: 'tdot' }), el('span', { class: 'tlbl-l' }, t), el('span', { class: 'tlbl-s' }, shortLbl[v]), el('span', { class: 'tcnt' }, String(c))])
+    : el('button', { class: 'tab ' + v + (S.filter === v ? ' on' : ''), onclick: () => { S.filter = v; render() } }, t, el('b', {}, c))
   const opt = (on, t, fn) => el('button', { class: on ? 'on' : null, onclick: () => { S.menu = false; render(); fn() } }, t)
   return el('div', { class: 'head' },
     el('div', { class: 'tabs' }, tab('all', 'All', all.length), tab('wait', 'My turn', n.wait), tab('busy', 'Working', n.busy)),
-    el('button', { class: 'vbtn' + (S.menu ? ' on' : ''), title: 'Sort and group', onclick: (e) => { e.stopPropagation(); S.menu = S.menu ? false : 'main'; render(); if (S.menu && !S.cfg) loadCfg() } },
+    slim ? el('button', { class: 'vbtn' + (S.findOpen || S.fq ? ' on' : ''), title: 'Find a session (/)', onclick: (e) => {
+      e.stopPropagation(); S.findOpen = !(S.findOpen || S.fq); if (!S.findOpen) S.fq = ''; render(); if (S.findOpen) focusFind()
+    } }, svgIcon('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-3.5-3.5')) : null,
+    el('button', { class: 'vbtn' + (S.menu ? ' on' : ''), title: 'Sort and group', onclick: (e) => { e.stopPropagation(); hideTip(); S.menu = S.menu ? false : 'main'; render(); if (S.menu && !S.cfg) loadCfg() } },
       svgIcon('M3 6h18M6 12h12M10 18h4')),
-    S.menu ? menu(sort, group, opt) : null,
-    finder())
+    S.menu ? menu(sort, group, opt, d) : null,
+    (!slim || S.findOpen || S.fq) ? finder() : null)
 }
 
 // ---------- 세션 찾기 ----------
@@ -346,7 +488,12 @@ function finder() {
   const input = el('input', { id: 'fq', type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: 'Find a session', title: 'Filter cards by title, summary, steps or TODO' })
   input.value = S.fq
   input.addEventListener('input', () => { S.fq = input.value; applyFind() })
-  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); input.value = S.fq = ''; applyFind(); input.blur() } })
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation(); input.value = S.fq = ''; applyFind(); input.blur()
+      if (S.layout === 'slim') { S.findOpen = false; render() }
+    }
+  })
   input.addEventListener('blur', () => setTimeout(() => { if (!S.menu && !drag && !S.dialog) render() }, 0)) // 입력하는 동안 미뤄 둔 갱신을 반영
   return el('div', { class: 'find', onclick: (e) => e.stopPropagation() }, input)
 }
@@ -377,10 +524,13 @@ function applyFind() {
     none.textContent = 'No session matches “' + S.fq.trim() + '”'
   } else if (none) none.remove()
 }
-function focusFind() { const i = document.getElementById('fq'); if (i) { i.focus(); i.select() } }
+function focusFind() {
+  if (S.layout === 'slim' && !S.findOpen) { S.findOpen = true; render() }
+  const i = document.getElementById('fq'); if (i) { i.focus(); i.select() }
+}
 
 const PALETTES = [['orca', 'Orca'], ['neon', 'Neon'], ['grape', 'Grape'], ['alert', 'Alert'], ['cvd', 'Color-blind safe']]
-function menu(sort, group, opt) {
+function menu(sort, group, opt, d) {
   const box = (...kids) => el('div', { class: 'menu', onclick: (e) => e.stopPropagation() }, ...kids)
   const back = () => el('button', { class: 'mback', onclick: () => { S.menu = 'main'; render() } }, el('i', { class: 'chev' }), 'Back')
   const sub = (t, v, page) => el('button', { class: 'msub', onclick: () => { S.menu = page; render(); if (page === 'sum') loadCfg() } }, el('span', {}, t), el('em', {}, v), el('i', { class: 'chev right' }))
@@ -395,7 +545,12 @@ function menu(sort, group, opt) {
       el('p', { class: 'mnote' }, 'Changing it re-sorts AI topics. Also changes the Spyhop app.'))
   }
   const cur = S.cfg && S.cfg.options.flatMap((p) => p.models).find((m) => m.id === S.cfg.summarizer)
+  const upd = d && d.at ? new Date(d.at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : ''
   return box(
+    el('h5', {}, 'View'),
+    opt(S.layout === 'slim', 'Slim tree', () => setLayout('slim')),
+    opt(S.layout === 'standard', 'Standard cards', () => setLayout('standard')),
+    el('hr'),
     el('h5', {}, 'Sort'),
     opt(sort === 'recent', 'Newest', () => setConfig({ sort: 'recent' })),
     opt(sort === 'wait', 'Longest wait', () => setConfig({ sort: 'wait' })),
@@ -405,7 +560,8 @@ function menu(sort, group, opt) {
     opt(group === 'ai', 'AI topics', () => setConfig({ group_by: 'ai' })),
     el('hr'),
     sub('Status colors', (PALETTES.find((p) => p[0] === S.pal) || PALETTES[0])[1], 'colors'),
-    sub('Summarizer', cur ? cur.name : '', 'sum'))
+    sub('Summarizer', cur ? cur.name : '', 'sum'),
+    S.layout === 'slim' && upd ? [el('hr'), el('p', { class: 'mnote' }, 'Updated ' + upd + (d.version ? ' · v' + d.version : ''))] : null)
 }
 
 function footer(d) {
@@ -430,16 +586,22 @@ function renderList() {
   if (ops.size) for (const g of colOrder) if (!groups.has(g) && !S.shut.has(g)) ents.push([g, []]) // 빈 칸도 처리 끝날 때까지 자리를 지킨다
   if (ops.size && colOrder.length) { const at = (g) => { const i = colOrder.indexOf(g); return i < 0 ? 1e9 : i }; ents.sort((x, y) => at(x[0]) - at(y[0])) }
   colOrder = ents.map((e) => e[0])
+  const slim = S.layout === 'slim'
   const body = groups.size
     ? ents.map(([g, list]) => {
         const shut = S.shut.has(g)
         const wid = group === 'ai' ? 'group:' + g : (list[0] || {}).wid || ''
+        const wn = list.filter((s) => s.status === 'wait').length
         return el('div', { class: 'ws' + (shut ? ' shut' : ''), 'data-wid': wid, 'data-g': g },
-          el('button', { class: 'wsh', onclick: () => { shut ? S.shut.delete(g) : S.shut.add(g); render() } }, g, el('span', { class: 'n' }, list.length), el('i', { class: 'chev car' + (shut ? ' right' : '') })),
+          el('button', { class: 'wsh', onclick: () => { shut ? S.shut.delete(g) : S.shut.add(g); render() } },
+            el('span', { class: 'wnm' }, g),
+            slim && shut && wn ? el('span', { class: 'wbdg' }, '●' + wn) : null,
+            el('span', { class: 'n' }, list.length),
+            el('i', { class: 'chev car' + (shut ? ' right' : '') })),
           shut ? null : el('div', { class: 'cards' }, list.map(card)))
       })
     : el('p', { class: 'empty' }, all.length ? 'No sessions here.' : 'The sea is calm · no sessions running.')
-  return [header(all, sort, group), footer(d), pending.length ? el('p', { class: 'sorting' }, pending.length + ' new · sorting') : null,
+  return [header(all, sort, group, d), slim ? null : footer(d), pending.length ? el('p', { class: 'sorting' }, pending.length + ' new · sorting') : null,
     groups.size ? el('div', { class: 'board' }, body) : body]
 }
 
@@ -632,8 +794,9 @@ function flip(b) {
 }
 
 function render() {
+  hideTip(true)
   const keepY = window.scrollY
-  const sigNow = S.view === 'list' && S.data ? [S.filter, S.data.group_by, S.data.sort].join('|') : ''
+  const sigNow = S.view === 'list' && S.data ? [S.filter, S.data.group_by, S.data.sort, S.layout].join('|') : ''
   const before = sigNow && sigNow === lastSig && !calm.matches ? snap() : null
   lastSig = sigNow
   app.replaceChildren()
@@ -652,7 +815,7 @@ function render() {
   flash = new Map() // 한 번만 반짝인다(클릭으로 다시 그릴 때 또 반짝이지 않게)
 }
 
-function openDetail(s) { S.listY = window.scrollY; S.view = 'detail'; S.sel = key(s); S.ask = ''; S.tab = ''; S.menu = false; render(); window.scrollTo(0, 0) }
+function openDetail(s) { hideTip(); S.listY = window.scrollY; S.view = 'detail'; S.sel = key(s); S.ask = ''; S.tab = ''; S.menu = false; render(); window.scrollTo(0, 0) }
 function closeDetail() { S.view = 'list'; S.ask = ''; render(); window.scrollTo(0, S.listY) }
 
 function settle(d) {
@@ -681,12 +844,92 @@ async function load() {
     seen = now
   }
   if (hold || (ops.size && [...ops].join() === opsBefore && S.data)) return
-  if (S.menu || drag || tabDrag || S.dialog || (document.activeElement && document.activeElement.id === 'fq')) return // 검색창에 입력 중이면 다시 그리지 않는다(입력이 끊긴다) // 메뉴·창을 열었거나 카드를 끄는 동안은 다시 그리지 않는다
+  if (S.menu || drag || tabDrag || S.dialog || stip.classList.contains('on') || (document.activeElement && document.activeElement.id === 'fq')) { tipStale = stip.classList.contains('on'); return } // 메뉴·툴팁·검색 입력·드래그 중에는 다시 그리지 않는다
   render()
 }
 async function loadCfg() { S.cfg = await req('spyhop.getConfig', {}).catch(() => null); if (S.menu) render() }
 function applyPal() { if (S.pal === 'orca') delete document.documentElement.dataset.pal; else document.documentElement.dataset.pal = S.pal }
 async function setPal(id) { S.pal = id; applyPal(); render(); try { await orca.storage.set('palette', id) } catch {} }
+function applyLayout() { document.documentElement.dataset.layout = S.layout }
+async function setLayout(id) { S.layout = id; if (id !== 'slim') S.findOpen = false; applyLayout(); render(); try { await orca.storage.set('layout', id) } catch {} }
+
+// ---------- Slim 모드 호버 툴팁 팝업 ----------
+let tipT = 0, tipK = '', tipStale = false
+function hideTip(skipRender) {
+  clearTimeout(tipT); tipT = 0; tipK = ''
+  const was = stip.classList.contains('on')
+  stip.classList.remove('on')
+  if (!skipRender && was && tipStale && !S.menu && !drag && !S.dialog) { tipStale = false; render() }
+}
+function placeTip(x, y, rect) {
+  const vw = window.innerWidth, vh = window.innerHeight
+  const tw = stip.offsetWidth || Math.min(290, vw - 14), th = stip.offsetHeight || 180
+  let lx, ty
+  if (vw >= 360) {
+    lx = x + 14 + tw <= vw - 7 ? x + 14 : Math.max(7, x - tw - 14)
+    ty = Math.min(vh - th - 7, Math.max(7, y + 12))
+  } else {
+    lx = Math.min(vw - tw - 7, Math.max(7, x - tw / 2))
+    const below = rect ? rect.bottom + 8 : y + 16
+    const above = rect ? rect.top - th - 8 : y - th - 14
+    ty = below + th <= vh - 7 ? below : Math.max(7, Math.min(vh - th - 7, above))
+  }
+  stip.style.left = Math.round(lx) + 'px'
+  stip.style.top = Math.round(ty) + 'px'
+}
+function showTip(s, x, y, rect) {
+  const steps = s.steps || [], model = sessionModel(s) + (s.advisor && s.model ? ' + ' + s.advisor : ''), sub = (s.subs || [])[0]
+  const doneN = steps.filter((f) => f.state === 'done' || f.state === 'side').length
+  stip.replaceChildren(...[
+    el('div', { class: 'sh' },
+      el('span', { class: 'st ' + s.status }, LABEL[s.status] || s.status),
+      model ? el('span', { class: 'md' }, model) : null,
+      el('span', { class: 'stm' }, ago(s.since))),
+    el('div', { class: 'stt' }, s.title || '(untitled)'),
+    s.stuck ? el('div', { class: 'swarn' }, 'No progress for a while') : null,
+    s.fail ? el('div', { class: 'swarn' }, 'Summary failed') : null,
+    steps.length ? el('ul', { class: 'steps' }, steps.map((f) => stepLi(f, false))) : el('div', { class: 'subs' }, s.summary || s.note || 'No steps yet'),
+    sub ? el('div', { class: 'ssub' }, '↳ ' + sub.who + ' · ', el('b', {}, sub.state === 'busy' ? 'Working' : 'Done')) : null,
+    el('div', { class: 'sft' },
+      el('span', {}, [s.ws || s.where, steps.length ? doneN + '/' + steps.length : ''].filter(Boolean).join(' · ')),
+      el('span', {}, 'Click for details'))
+  ].filter(Boolean))
+  stip.classList.add('on')
+  placeTip(x, y, rect)
+}
+app.addEventListener('pointerover', (e) => {
+  if (S.layout !== 'slim' || S.view !== 'list' || S.menu || S.dialog || S.ask || drag) return
+  if (e.target.closest && e.target.closest('.sacts, .sask')) { hideTip(); return }
+  const c = e.target.closest && e.target.closest('.board .c[data-k]')
+  if (!c) return
+  const k = c.dataset.k
+  if (k === tipK) return
+  hideTip()
+  const s = findSession(k)
+  if (!s) return
+  tipK = k
+  const x = e.clientX, y = e.clientY
+  tipT = setTimeout(() => {
+    if (S.layout !== 'slim' || S.view !== 'list' || S.menu || S.dialog || drag || tipK !== k) return
+    showTip(s, x, y, c.getBoundingClientRect())
+  }, 150)
+})
+app.addEventListener('pointermove', (e) => {
+  if (!tipK || !stip.classList.contains('on')) return
+  if (e.target.closest && e.target.closest('.sacts, .sask')) { hideTip(); return }
+  const c = e.target.closest && e.target.closest('.board .c[data-k]')
+  if (!c || c.dataset.k !== tipK) { hideTip(); return }
+  placeTip(e.clientX, e.clientY, c.getBoundingClientRect())
+})
+app.addEventListener('pointerout', (e) => {
+  if (!tipK) return
+  const c = e.target.closest && e.target.closest('.board .c[data-k]')
+  if (!c) return
+  const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.board .c[data-k]')
+  if (to !== c) hideTip()
+})
+window.addEventListener('scroll', hideTip, { passive: true })
+document.addEventListener('pointerdown', hideTip)
 async function setConfig(c) { await req('spyhop.config', c).catch(() => null); await load() }
 async function moveTo(s, wid, fly) {
   const ai = wid.startsWith('group:')
@@ -862,7 +1105,11 @@ async function toggle(log, t) {
   await req('spyhop.toggle', { log, label: t.label, done }).catch(() => null)
 }
 
-;(async () => { try { S.pal = (await orca.storage.get('palette')) || 'orca'; if (!PALETTES.some((p) => p[0] === S.pal)) S.pal = 'orca' } catch {} applyPal(); load() })()
+;(async () => {
+  try { S.pal = (await orca.storage.get('palette')) || 'orca'; if (!PALETTES.some((p) => p[0] === S.pal)) S.pal = 'orca' } catch {}
+  try { const l = await orca.storage.get('layout'); S.layout = l === 'standard' ? 'standard' : 'slim' } catch {}
+  applyPal(); applyLayout(); load()
+})()
 setInterval(() => { if (document.visibilityState === 'visible') load() }, 5000)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load() })
 document.addEventListener('click', () => { if (S.menu) { S.menu = false; render() } })
