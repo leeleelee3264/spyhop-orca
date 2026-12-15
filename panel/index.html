@@ -385,9 +385,11 @@ function stepLi(f, withDetail) {
 }
 
 function sessionModel(s) {
+  if (s.kind === 'antigravity') return s.model ? `Antigravity · ${s.model}` : 'Antigravity'
   return s.model || (s.kind === 'gemini' ? 'Gemini CLI' : '')
 }
 function modelFamily(s) {
+  if (s.kind === 'antigravity') return 'Antigravity'
   const m = ((s.model || '') + ' ' + (s.kind || '')).toLowerCase()
   const r = (s.resume || '').toLowerCase()
   if (/opus|sonnet|haiku|claude/.test(m)) return 'Claude'
