@@ -27,7 +27,6 @@ Open it from the right sidebar: **Spyhop**.
 
 ## What it does
 
-- Slim tree view by default for narrow sidebars: status dot, unwrapped title, current step and model badge, with a hover tooltip showing full steps and model details. Switch between **Slim tree** and **Standard cards** in the menu
 - Board grouped by workspace or by AI topic, the same order as the Spyhop app
 - Filter by My turn / Working, sort by newest or longest wait
 - Each card shows the previous, current and next step; click it for the full detail
